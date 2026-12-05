@@ -14,7 +14,9 @@ export async function generateMetadata({params}: Props) {
   const {slug} = await params;
   const film = filmDetails.find(item => item.slug === slug);
   if (!film) notFound();
-  return pageMetadata(`${film.watchTitle} — ${film.category} Film | SocialMint`, film.description, `/work/${film.slug}`, reelPoster(film.slug));
+  // Add the category only while the title stays within about 60 characters.
+  const detailed = `${film.watchTitle} — ${film.category} | SocialMint`;
+  return pageMetadata(detailed.length <= 60 ? detailed : `${film.watchTitle} | SocialMint`, film.description, `/work/${film.slug}`, reelPoster(film.slug));
 }
 
 export default async function FilmPage({params}: Props) {

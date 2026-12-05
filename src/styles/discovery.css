@@ -129,3 +129,10 @@ html[data-palette] .social-profiles a:hover { color:var(--accent-soft); text-dec
 @media(max-width:600px){.recording-preferences{right:16px;bottom:16px;width:calc(100% - 32px);padding:20px}}
 
 .recording-privacy{display:inline-block;font-size:16px;line-height:1.4;color:var(--mint);text-decoration:underline;text-underline-offset:4px;margin:0 0 18px}
+
+.service-tagline { display:block; margin-top:14px; font-size:.5em; line-height:1.25; letter-spacing:-.5px; color:var(--accent-soft); }
+.service-links { border-top:1px solid var(--line); padding:45px 0; }
+.service-links h2 { font-size:30px; margin:0 0 22px; }
+.service-links ul,.discovery-services { display:flex; flex-wrap:wrap; gap:12px; list-style:none; padding:0; margin:0; }
+.discovery-services { margin-top:28px; }
+.service-links a,.discovery-services a { display:inline-block; border:1px solid var(--line); border-radius:30px; padding:10px 16px; font-size:16px; }

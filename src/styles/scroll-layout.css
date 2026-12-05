@@ -45,3 +45,8 @@ footer .footer-bottom { padding-top:22px; }
   .circular-films { min-height:0; }
   .circular-fallback .circular-stage { min-height:0; }
 }
+
+/* Live backdrop blur is costly while scrolling on phones; use a solid header. */
+@media (pointer:coarse), (max-width:700px) {
+  header, html[data-palette] header { backdrop-filter:none; background-color:var(--panel); }
+}

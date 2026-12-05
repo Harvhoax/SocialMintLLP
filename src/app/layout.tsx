@@ -1,5 +1,5 @@
 import { assetUrl } from '@/data/media';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
 import {siteTheme, themeVariables} from '@/data/theme';
 import {isPreview, site} from '@/data/site';
@@ -11,6 +11,8 @@ import '@/styles/palette.css';
 import '@/styles/scroll-layout.css';
 import '@/styles/text-effects.css';
 import '@/styles/discovery.css';
+// Dark browser chrome on phones, matching the logo background.
+export const viewport: Viewport = {themeColor: siteTheme.background, colorScheme: 'dark'};
 export const metadata: Metadata = {
   ...pageMetadata(site.title, site.description, '/'),
   metadataBase: new URL(site.url),

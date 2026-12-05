@@ -19,10 +19,11 @@ export default function CircularFilms(){
   let cancelled=false,dispose=()=>{};
   const initialize=()=>{import('three').then(T=>{
    if(cancelled)return;
-   let renderer:InstanceType<typeof T.WebGLRenderer>;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch{setFallback(true);return;}
-   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(siteTheme.background,0);host.appendChild(renderer.domElement);
+   const touch=matchMedia('(pointer: coarse)').matches,lite=touch||(navigator.hardwareConcurrency||8)<=4;
+   let renderer:InstanceType<typeof T.WebGLRenderer>;try{renderer=new T.WebGLRenderer({antialias:!lite,alpha:true,powerPreference:'high-performance'});}catch{setFallback(true);return;}
+   renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1.25:1.5));renderer.setClearColor(siteTheme.background,0);host.appendChild(renderer.domElement);
    const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.1,100);camera.position.z=20;
-   const geometry=new T.PlaneGeometry(1,1,28,36),loader=new T.TextureLoader();
+   const geometry=new T.PlaneGeometry(1,1,lite?14:28,lite?18:36),loader=new T.TextureLoader();
    const videoTexture=new T.VideoTexture(video);videoTexture.colorSpace=T.SRGBColorSpace;videoTexture.minFilter=T.LinearFilter;videoTexture.magFilter=T.LinearFilter;videoTexture.generateMipmaps=false;
    const placeholder=new T.DataTexture(new Uint8Array([...rgb(siteTheme.background),255]),1,1);placeholder.needsUpdate=true;
    const textures:InstanceType<typeof T.Texture>[]=reels.map(()=>placeholder);
@@ -90,7 +91,7 @@ export default function CircularFilms(){
    const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting&&e.intersectionRatio>.05;if(!e.isIntersecting||e.intersectionRatio<.35)unload();},{threshold:[0,.05,.35,.65,.85,1]});io.observe(element);const ro=new ResizeObserver(resize);ro.observe(element);
    element.addEventListener('pointerdown',down);element.addEventListener('pointermove',drag);element.addEventListener('pointerup',up);element.addEventListener('pointercancel',up);element.addEventListener('wheel',wheel,{passive:false});resize();
    const point=new T.Vector3();
-   const draw=(now:number)=>{frame=requestAnimationFrame(draw);if(!visible||document.hidden||contextFailed)return;if(dialog.current?.open){video.pause();return;}if(now-lastDraw<1000/30&&Math.abs(target-current)<.01)return;const dt=Math.min((now-lastDraw)/16.667||1,3);lastDraw=now;current+=(target-current)*(1-Math.pow(.96,dt));const speed=current-last;let closest=0,distance=Infinity;const track=step*reels.length;
+   const draw=(now:number)=>{frame=requestAnimationFrame(draw);if(!visible||document.hidden||contextFailed)return;if(dialog.current?.open){video.pause();return;}if(now-lastDraw<1000/30&&Math.abs(target-current)<.01)return;const dt=Math.min((now-lastDraw)/16.667||1,6);lastDraw=now;current+=(target-current)*(1-Math.pow(touch?.9:.96,dt));const speed=current-last;let closest=0,distance=Infinity;const track=step*reels.length;
     panels.forEach((panel,i)=>{const x=mod(i*step-current+track/2,track)-track/2;const focus=Math.exp(-Math.pow(x/(step*.78),2));const scale=.48+.92*focus;const scaledWidth=pw*scale,scaledHeight=ph*scale;panel.scale.set(scaledWidth,scaledHeight,1);panel.material.uniforms.uPlaneSizes.value.set(scaledWidth,scaledHeight);panel.material.uniforms.uFrameSize.value.set(scaledWidth/vw*width,scaledHeight/vh*height);panel.position.x=x;panel.position.y=1.15-(1-focus)*.6;panel.position.z=focus*.2;panel.rotation.z=-x/(step*reels.length*2)*Math.PI;panel.visible=Math.abs(x)<vw*.5+pw;if(panel.visible)ensurePoster(i);panel.material.uniforms.uTime.value+=.04*dt;panel.material.uniforms.uSpeed.value=Math.min(Math.abs(speed),1);if(Math.abs(x)<distance){distance=Math.abs(x);closest=i;}
      const label=labels.current[i];if(label){panel.updateMatrixWorld();point.set(0,-.5-.22/scaledHeight,0).applyMatrix4(panel.matrixWorld).project(camera);label.style.width=`${Math.max(100,scaledWidth/vw*width-12)}px`;label.style.fontSize=`${Math.max(17,Math.min(30,scaledWidth/vw*width*.075))}px`;label.style.left=`${(point.x*.5+.5)*width}px`;label.style.top=`${(-point.y*.5+.5)*height}px`;label.style.transform=`translateX(-50%) rotate(${-panel.rotation.z*180/Math.PI}deg)`;label.style.visibility=panel.visible?'visible':'hidden';}
     });
